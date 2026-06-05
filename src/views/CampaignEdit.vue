@@ -44,6 +44,29 @@ const form = ref<Partial<Campaign>>({
 const validationIssues = ref<ValidationIssue[]>([])
 const showValidation = ref(true)
 const expandedChannels = ref<Set<string>>(new Set())
+const ruleChannelFilter = ref<string>('all')
+
+const selectedChannelIds = computed(() =>
+  (form.value.channelConfigs || []).map((cc) => cc.channelId)
+)
+
+const filteredRules = computed(() => {
+  if (!form.value.rules) return []
+  if (ruleChannelFilter.value === 'all') return form.value.rules
+  return form.value.rules.filter(
+    (r) => r.channelId === '' || r.channelId === ruleChannelFilter.value
+  )
+})
+
+function getRuleChannelCount(channelId: string): number {
+  if (!form.value.rules) return 0
+  return form.value.rules.filter((r) => r.channelId === channelId).length
+}
+
+function getChannelDisplayName(channelId: string): string {
+  if (!channelId) return '全部渠道'
+  return channelStore.getChannel(channelId)?.name || '未知渠道'
+}
 
 watch(
   () => campaignId.value,
@@ -108,6 +131,16 @@ function toggleChannel(channelId: string) {
   if (idx >= 0) {
     form.value.channelConfigs.splice(idx, 1)
     expandedChannels.value.delete(channelId)
+    if (ruleChannelFilter.value === channelId) {
+      ruleChannelFilter.value = 'all'
+    }
+    if (form.value.rules) {
+      form.value.rules.forEach((r) => {
+        if (r.channelId === channelId) {
+          r.channelId = ''
+        }
+      })
+    }
   } else {
     form.value.channelConfigs.push({
       id: `cc_${Date.now()}`,
@@ -260,16 +293,66 @@ function tryActivate() {
           </button>
         </div>
 
+        <div class="flex items-center gap-1.5 mb-4 bg-slate-900/40 border border-slate-700/30 rounded-lg p-1">
+          <button
+            @click="ruleChannelFilter = 'all'"
+            class="px-3 py-1.5 rounded-md text-xs font-medium transition-all"
+            :class="ruleChannelFilter === 'all' ? 'bg-sky-500/15 text-sky-400' : 'text-slate-500 hover:text-slate-300'"
+          >
+            全部
+            <span class="ml-1 text-[10px]" :class="ruleChannelFilter === 'all' ? 'text-sky-400/70' : 'text-slate-600'">
+              {{ form.rules?.length || 0 }}
+            </span>
+          </button>
+          <button
+            v-for="chId in selectedChannelIds"
+            :key="chId"
+            @click="ruleChannelFilter = chId"
+            class="flex items-center gap-1 px-3 py-1.5 rounded-md text-xs font-medium transition-all"
+            :class="ruleChannelFilter === chId ? 'bg-sky-500/15 text-sky-400' : 'text-slate-500 hover:text-slate-300'"
+          >
+            <component :is="getChannelIcon(chId)" class="w-3 h-3" />
+            {{ channelStore.getChannel(chId)?.name || '未知' }}
+            <span class="text-[10px]" :class="ruleChannelFilter === chId ? 'text-sky-400/70' : 'text-slate-600'">
+              {{ getRuleChannelCount(chId) }}
+            </span>
+          </button>
+          <span v-if="selectedChannelIds.length === 0" class="px-3 py-1.5 text-xs text-slate-600">
+            请先选择投放渠道
+          </span>
+        </div>
+
         <div v-if="!form.rules || form.rules.length === 0" class="text-center py-10">
           <p class="text-sm text-slate-500">暂无规则，点击"添加规则"开始配置</p>
         </div>
 
-        <div v-for="(rule, index) in form.rules" :key="rule.id" class="mb-3 last:mb-0">
-          <div class="bg-slate-900/40 border border-slate-700/30 rounded-lg p-4">
+        <div v-if="form.rules && form.rules.length > 0 && filteredRules.length === 0" class="text-center py-8">
+          <p class="text-sm text-slate-500">当前渠道筛选下无匹配规则</p>
+          <p class="text-xs text-slate-600 mt-1">切换其他渠道或选择"全部"查看</p>
+        </div>
+
+        <div v-for="(rule, index) in filteredRules" :key="rule.id" class="mb-3 last:mb-0">
+          <div
+            class="bg-slate-900/40 border rounded-lg p-4 transition-all"
+            :class="rule.channelId && !selectedChannelIds.includes(rule.channelId)
+              ? 'border-amber-500/40 bg-amber-500/5'
+              : rule.channelId
+                ? 'border-sky-500/20'
+                : 'border-slate-700/30'"
+          >
             <div class="flex items-center justify-between mb-3">
-              <span class="text-xs font-medium text-slate-400">规则 {{ index + 1 }}</span>
+              <div class="flex items-center gap-2">
+                <span class="text-xs font-medium text-slate-400">规则 {{ form.rules?.indexOf(rule) + 1 }}</span>
+                <span v-if="rule.channelId" class="inline-flex items-center gap-1 text-[10px] px-1.5 py-0.5 rounded-full bg-sky-500/10 text-sky-400">
+                  <component :is="getChannelIcon(rule.channelId)" class="w-2.5 h-2.5" />
+                  {{ getChannelDisplayName(rule.channelId) }}
+                </span>
+                <span v-else class="text-[10px] px-1.5 py-0.5 rounded-full bg-slate-700/50 text-slate-500">
+                  全部渠道
+                </span>
+              </div>
               <button
-                @click="removeRule(index)"
+                @click="removeRule(form.rules!.indexOf(rule))"
                 class="p-1 rounded text-slate-600 hover:text-rose-400 hover:bg-rose-500/10 transition-all"
               >
                 <Trash2 class="w-3.5 h-3.5" />
@@ -346,8 +429,12 @@ function tryActivate() {
                   class="w-full px-2 py-1.5 bg-slate-800/60 border border-slate-700/40 rounded text-xs text-slate-300 focus:outline-none focus:border-emerald-500/50 transition-all"
                 >
                   <option value="">全部渠道</option>
-                  <option v-for="ch in channelStore.allChannels" :key="ch.id" :value="ch.id">
-                    {{ ch.name }}
+                  <option
+                    v-for="chId in selectedChannelIds"
+                    :key="chId"
+                    :value="chId"
+                  >
+                    {{ channelStore.getChannel(chId)?.name || '未知' }}
                   </option>
                 </select>
               </div>
@@ -384,6 +471,12 @@ function tryActivate() {
                 </span>
               </div>
               <div class="flex items-center gap-2">
+                <span
+                  v-if="isChannelSelected(channel.id) && getRuleChannelCount(channel.id) > 0"
+                  class="text-[10px] px-1.5 py-0.5 bg-sky-500/15 text-sky-400 rounded-full"
+                >
+                  {{ getRuleChannelCount(channel.id) }} 条规则
+                </span>
                 <span
                   v-if="!channel.available"
                   class="text-[10px] px-1.5 py-0.5 bg-rose-500/20 text-rose-400 rounded-full"
