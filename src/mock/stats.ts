@@ -1,0 +1,86 @@
+import type { CampaignStats } from '@/types'
+
+export const mockStats: Record<string, CampaignStats> = {
+  c1: {
+    campaignId: 'c1',
+    pv: 128540,
+    uv: 45620,
+    clicks: 12890,
+    conversions: 3256,
+    ctr: 10.03,
+    cvr: 7.14,
+    dailyStats: [
+      { date: '06-01', pv: 12500, uv: 4200, clicks: 1100, conversions: 280 },
+      { date: '06-02', pv: 15300, uv: 5100, clicks: 1350, conversions: 340 },
+      { date: '06-03', pv: 18700, uv: 6300, clicks: 1680, conversions: 420 },
+      { date: '06-04', pv: 16900, uv: 5800, clicks: 1520, conversions: 390 },
+      { date: '06-05', pv: 21400, uv: 7200, clicks: 1890, conversions: 480 },
+      { date: '06-06', pv: 19800, uv: 6800, clicks: 1760, conversions: 450 },
+      { date: '06-07', pv: 23940, uv: 10220, clicks: 3590, conversions: 896 },
+    ],
+    channelStats: [
+      { channelId: 'ch1', channelName: 'App弹窗', pv: 68000, uv: 23400, clicks: 7200, conversions: 1820 },
+      { channelId: 'ch2', channelName: '推送通知', pv: 35000, uv: 15200, clicks: 3500, conversions: 890 },
+      { channelId: 'ch3', channelName: '短信', pv: 12540, uv: 4200, clicks: 1090, conversions: 286 },
+      { channelId: 'ch4', channelName: 'Web浮层', pv: 13000, uv: 2820, clicks: 1100, conversions: 260 },
+    ],
+  },
+  c2: {
+    campaignId: 'c2',
+    pv: 45200,
+    uv: 18900,
+    clicks: 5670,
+    conversions: 1890,
+    ctr: 12.54,
+    cvr: 10.0,
+    dailyStats: [
+      { date: '05-01', pv: 5800, uv: 2400, clicks: 720, conversions: 240 },
+      { date: '05-05', pv: 6200, uv: 2600, clicks: 780, conversions: 260 },
+      { date: '05-10', pv: 7100, uv: 3000, clicks: 900, conversions: 300 },
+      { date: '05-15', pv: 6500, uv: 2700, clicks: 810, conversions: 270 },
+      { date: '05-20', pv: 6800, uv: 2800, clicks: 840, conversions: 280 },
+      { date: '05-25', pv: 6400, uv: 2700, clicks: 810, conversions: 270 },
+      { date: '05-30', pv: 6400, uv: 2700, clicks: 810, conversions: 270 },
+    ],
+    channelStats: [
+      { channelId: 'ch3', channelName: '短信', pv: 45200, uv: 18900, clicks: 5670, conversions: 1890 },
+    ],
+  },
+  c4: {
+    campaignId: 'c4',
+    pv: 32100,
+    uv: 12400,
+    clicks: 4340,
+    conversions: 1240,
+    ctr: 13.52,
+    cvr: 10.0,
+    dailyStats: [
+      { date: '05-15', pv: 32100, uv: 12400, clicks: 4340, conversions: 1240 },
+    ],
+    channelStats: [
+      { channelId: 'ch1', channelName: 'App弹窗', pv: 32100, uv: 12400, clicks: 4340, conversions: 1240 },
+    ],
+  },
+  c5: {
+    campaignId: 'c5',
+    pv: 890600,
+    uv: 342100,
+    clicks: 89000,
+    conversions: 34210,
+    ctr: 9.99,
+    cvr: 10.0,
+    dailyStats: [
+      { date: '10-20', pv: 45000, uv: 18000, clicks: 4500, conversions: 1800 },
+      { date: '10-25', pv: 68000, uv: 27000, clicks: 6800, conversions: 2700 },
+      { date: '11-01', pv: 120000, uv: 48000, clicks: 12000, conversions: 4800 },
+      { date: '11-07', pv: 156000, uv: 62000, clicks: 15600, conversions: 6200 },
+      { date: '11-10', pv: 198000, uv: 78000, clicks: 19800, conversions: 7800 },
+      { date: '11-11', pv: 303600, uv: 109100, clicks: 30300, conversions: 10910 },
+    ],
+    channelStats: [
+      { channelId: 'ch1', channelName: 'App弹窗', pv: 456000, uv: 175000, clicks: 45600, conversions: 17500 },
+      { channelId: 'ch2', channelName: '推送通知', pv: 234600, uv: 91000, clicks: 23400, conversions: 9100 },
+      { channelId: 'ch4', channelName: 'Web浮层', pv: 200000, uv: 76100, clicks: 20000, conversions: 7610 },
+    ],
+  },
+}
